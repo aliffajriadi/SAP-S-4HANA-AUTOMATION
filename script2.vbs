@@ -13,10 +13,20 @@ If IsObject(WScript) Then
    WScript.ConnectObject application, "on"
 End If
 session.findById("wnd[0]").maximize
-session.findById("wnd[0]/tbar[0]/okcd").text = "/nZPP_UPLOAD_GI_GR_PRO"
+session.findById("wnd[0]/tbar[0]/okcd").text = "/nzpp_upload_conf"
 session.findById("wnd[0]").sendVKey 0
-session.findById("wnd[0]/usr/chkCB_TEST").selected = false
-session.findById("wnd[0]/usr/ctxtP_FILE").text = "C:\Users\alif.fajriadi\Desktop\AUTOMATION CREATE PRO\templates\PP003.xlsx"
-session.findById("wnd[0]/usr/chkCB_TEST").setFocus
-session.findById("wnd[0]").sendVKey 0
-session.findById("wnd[0]").sendVKey 8
+session.findById("wnd[0]").sendVKey 4
+session.findById("wnd[1]/usr/ctxtDY_PATH").setFocus
+session.findById("wnd[1]/usr/ctxtDY_PATH").caretPosition = 0
+session.findById("wnd[1]").sendVKey 4
+session.findById("wnd[2]").close
+session.findById("wnd[1]").close
+session.findById("wnd[0]").sendVKey 4
+session.findById("wnd[1]/usr/ctxtDY_PATH").setFocus
+session.findById("wnd[1]/usr/ctxtDY_PATH").caretPosition = 0
+session.findById("wnd[1]").sendVKey 4
+session.findById("wnd[2]/usr/ctxtDY_PATH").setFocus
+session.findById("wnd[2]/usr/ctxtDY_PATH").caretPosition = 45
+session.findById("wnd[2]").sendVKey 4
+session.findById("wnd[3]/usr/ctxtDY_PATH").setFocus
+session.findById("wnd[3]/usr/ctxtDY_PATH").caretPosition = 32
