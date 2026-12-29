@@ -1,0 +1,1518 @@
+┌────────────────────────────────────────────────────────────────────────────┐
+│ QA API TEST - SAP MM Create Internal Order                                 │
+│ Endpoint : https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order │
+│ Env      : UAT                                                             │
+│ Start    : 2026-12-11 13:32:10                                             │
+│ Total TC : 56                                                              │
+│ odoo seed: 196970730                                                       │
+└────────────────────────────────────────────────────────────────────────────┘
+┌─ TC01 [Positive] Payload valid (baseline) ───────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970730,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=981 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000034 created.",                                                                   │
+│   "internal_order_no": "7100000034"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC02 [Positive] Currency IDR ───────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970731,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "IDR"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=842 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency IDR does not match company code currency USD.",                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC03 [Positive] Currency SGD ───────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970732,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "SGD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=866 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency SGD does not match company code currency USD.",                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC04 [Positive] Description pas 40 char ────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970733,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "QA BOUNDARY XXXXXXXXXXXXXXXXXXXXXXXXXXXX",                                                       │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=964 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000035 created.",                                                                   │
+│   "internal_order_no": "7100000035"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC05 [Positive] Description 1 char ─────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970734,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "A",                                                                                              │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1083 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000036 created.",                                                                   │
+│   "internal_order_no": "7100000036"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC06 [Positive] Description angka & simbol umum ────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970735,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "QA-TEST/IO #001 (UAT) & co.",                                                                    │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=892 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000037 created.",                                                                   │
+│   "internal_order_no": "7100000037"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC07 [Positive] Ada field tambahan tak dikenal (diabaikan) ─────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970736,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD",                                                                                               │
+│     "extra_field": "abc"                                                                                             │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=883 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000038 created.",                                                                   │
+│   "internal_order_no": "7100000038"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Sukses (2xx, tanpa error)   RESULT: PASS                                                                   │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC10 [Mandatory] Field 'odoo_id' tidak dikirim ─────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1361 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC11 [Mandatory] Field 'controlling_area' tidak dikirim ────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970738,                                                                                            │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1257 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Controlling Area is empty.",                                                                           │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC12 [Mandatory] Field 'company_code' tidak dikirim ────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970739,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1088 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company Code is empty.",                                                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC13 [Mandatory] Field 'description' tidak dikirim ─────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970740,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=896 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is empty.",                                                                                │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC14 [Mandatory] Field 'currency' tidak dikirim ────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970741,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf"                                                                           │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=893 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency is empty.",                                                                                   │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC15 [Mandatory] Field 'controlling_area' string kosong ────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970742,                                                                                            │
+│     "controlling_area": "",                                                                                          │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=953 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Controlling Area is empty.",                                                                           │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC16 [Mandatory] Field 'company_code' string kosong ────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970743,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "",                                                                                              │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=888 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company Code is empty.",                                                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC17 [Mandatory] Field 'description' string kosong ─────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970744,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "",                                                                                               │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=840 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is empty.",                                                                                │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC18 [Mandatory] Field 'currency' string kosong ────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970745,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": ""                                                                                                   │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=973 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency is empty.",                                                                                   │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC20 [Mandatory] Field 'odoo_id' = null ────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": null,                                                                                                 │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=946 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC21 [Mandatory] Field 'controlling_area' = null ───────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970747,                                                                                            │
+│     "controlling_area": null,                                                                                        │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=865 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Controlling Area is empty.",                                                                           │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC22 [Mandatory] Field 'company_code' = null ───────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970748,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": null,                                                                                            │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=855 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company Code is empty.",                                                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC23 [Mandatory] Field 'description' = null ────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970749,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": null,                                                                                             │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=861 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is empty.",                                                                                │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC24 [Mandatory] Field 'currency' = null ───────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970750,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": null                                                                                                 │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=896 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency is empty.",                                                                                   │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC25 [Mandatory] Description hanya spasi ───────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970751,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "   ",                                                                                            │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1103 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is empty.",                                                                                │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC26 [Mandatory] Body kosong {} ────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {}                                                                                                         │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=953 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC30 [Invalid] Controlling area tidak ada (XXXX) ───────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970753,                                                                                            │
+│     "controlling_area": "XXXX",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=815 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company code PTSN is not assigned to controlling area XXXX.",                                          │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC31 [Invalid] Company code tidak ada (ZZZZ) ───────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970754,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "ZZZZ",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=822 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company code ZZZZ is not assigned to controlling area SN00.",                                          │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC32 [Invalid] Currency tidak ada (ABC) ────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970755,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "ABC"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=835 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency ABC does not match company code currency USD.",                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC33 [Invalid] Currency huruf kecil (usd) ──────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970756,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "usd"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1109 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency usd does not match company code currency USD.",                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC34 [Invalid] Controlling area huruf kecil (sn00) ─────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970757,                                                                                            │
+│     "controlling_area": "sn00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=860 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company code PTSN is not assigned to controlling area sn00.",                                          │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC35 [Invalid] Controlling area > 4 char ───────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970758,                                                                                            │
+│     "controlling_area": "SN000",                                                                                     │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=962 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000039 created.",                                                                   │
+│   "internal_order_no": "7100000039"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC36 [Invalid] Company code > 4 char ───────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970759,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN1",                                                                                         │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=910 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000040 created.",                                                                   │
+│   "internal_order_no": "7100000040"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC37 [Invalid] Currency > 5 char ───────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970760,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USDOLLAR"                                                                                           │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1011 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000041 created.",                                                                   │
+│   "internal_order_no": "7100000041"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC38 [Invalid] Description > 40 char ───────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970761,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",                                             │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=815 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is longer than 40 characters.",                                                            │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC39 [Invalid] Description 500 char ────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970762,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description":                                                                                                   │
+│ "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL │
+│ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL │
+│ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL │
+│ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL │
+│ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",                                                                              │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=767 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Description is longer than 40 characters.",                                                            │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC40 [Type] odoo_id berupa string angka ────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": "125343869",                                                                                          │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=678 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000033 already exists for Odoo ID 125343869.",                                      │
+│   "internal_order_no": "7100000033"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC41 [Type] odoo_id berupa huruf ───────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": "ABCDEF",                                                                                             │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=787 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC42 [Type] odoo_id = 0 ────────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 0,                                                                                                    │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=761 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC43 [Type] odoo_id negatif ────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": -1,                                                                                                   │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=839 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000042 created.",                                                                   │
+│   "internal_order_no": "7100000042"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC44 [Type] odoo_id desimal ────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 1253.45,                                                                                              │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=886 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000043 created.",                                                                   │
+│   "internal_order_no": "7100000043"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC45 [Type] odoo_id sangat besar ───────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 99999999999999999999,                                                                                 │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=772 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC46 [Type] odoo_id boolean ────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": true,                                                                                                 │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=897 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC47 [Type] description berupa angka ───────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970770,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": 12345,                                                                                            │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=835 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000044 created.",                                                                   │
+│   "internal_order_no": "7100000044"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC48 [Type] currency berupa array ──────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970771,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": [                                                                                                    │
+│       "USD"                                                                                                          │
+│     ]                                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1131 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Currency is empty.",                                                                                   │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC49 [Type] company_code berupa object ─────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970772,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": {                                                                                                │
+│       "a": 1                                                                                                         │
+│     },                                                                                                               │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=818 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Company Code is empty.",                                                                               │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC50 [Security] Description unicode/emoji ──────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970773,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "Tést ünïcödé 😀",                                                                                │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=897 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000045 created.",                                                                   │
+│   "internal_order_no": "7100000045"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC51 [Security] Description SQL injection ──────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970774,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "'; DROP TABLE AUFK;--",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1018 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000046 created.",                                                                   │
+│   "internal_order_no": "7100000046"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC52 [Security] Description script/XSS ─────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970775,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "<script>alert(1)</script>",                                                                      │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=863 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000047 created.",                                                                   │
+│   "internal_order_no": "7100000047"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC53 [Security] Description spasi depan/belakang ───────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970776,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "   QA trim test   ",                                                                             │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=899 ms                                                                                    │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000048 created.",                                                                   │
+│   "internal_order_no": "7100000048"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC54 [Security] Description ada newline ────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970777,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "baris1\nbaris2",                                                                                 │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1058 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000049 created.",                                                                   │
+│   "internal_order_no": "7100000049"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Cek manual   RESULT: REVIEW                                                                                │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC60 [Duplicate] Kirim odoo_id sama 2x (call ke-2 harus ditolak) ───────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970778,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE #1  status=200  time=943 ms                                                                                 │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000050 created.",                                                                   │
+│   "internal_order_no": "7100000050"                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE #2  status=200  time=915 ms                                                                                 │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000050 already exists for Odoo ID 196970778.",                                      │
+│   "internal_order_no": "7100000050"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Call 1 sukses, call 2 ditolak   RESULT: FAIL                                                               │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC70 [Header] Tanpa header environment ─────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json"                                                                               │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970779,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=755 ms                                                                                    │
+│ {                                                                                                                    │
+│   "message": "Missing or empty 'environment' header.",                                                               │
+│   "messagetype": "E"                                                                                                 │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: PASS                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC71 [Header] Header environment tidak valid (XYZ) ─────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "XYZ"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970780,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=696 ms                                                                                    │
+│ {                                                                                                                    │
+│   "message": "Invalid 'environment' header value: 'XYZ'. Expected 'UAT' or 'PROD'.",                                 │
+│   "messagetype": "E"                                                                                                 │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: PASS                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC72 [Header] Content-Type text/plain ──────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "text/plain",                                                                                    │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970781,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=7709 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "S",                                                                                                │
+│   "message": "Internal Order 7100000051 created.",                                                                   │
+│   "internal_order_no": "7100000051"                                                                                  │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC73 [Header] Body JSON rusak ──────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": "{\"odoo_id\": 1, \"currency\": \"USD\","                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=422  time=552 ms                                                                                    │
+│ {                                                                                                                    │
+│   "code": 422,                                                                                                       │
+│   "message": "Failed to parse request body",                                                                         │
+│   "hint": "Expected double-quoted property name in JSON at position 33 (line 1 column 34)"                           │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: PASS                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC74 [Header] Body berupa array ────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "POST",                                                                                                  │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": [                                                                                                          │
+│     {                                                                                                                │
+│       "odoo_id": 196970783,                                                                                          │
+│       "controlling_area": "SN00",                                                                                    │
+│       "company_code": "PTSN",                                                                                        │
+│       "description": "TESTing new field asf",                                                                        │
+│       "currency": "USD"                                                                                              │
+│     }                                                                                                                │
+│   ]                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=200  time=1103 ms                                                                                   │
+│ {                                                                                                                    │
+│   "messagetype": "E",                                                                                                │
+│   "message": "Odoo ID is empty.",                                                                                    │
+│   "internal_order_no": ""                                                                                            │
+│ }                                                                                                                    │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: FAIL                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC75 [Method] Method GET ───────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "GET",                                                                                                   │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970785,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=404  time=555 ms                                                                                    │
+│ <!doctype html><html lang="en"><meta charset="UTF-8"><meta content="nofollow,noarchive,noindex"                      │
+│ name="robots"><title>404 | Not Found</title><meta content="width=device-width,initial-scale=1" name="viewport"><meta │
+│ content="IE=edge" http-equiv="X-UA-Compatible"><meta content="404 | Not Found" name="title"><meta content="The       │
+│ server cannot find the requested page." name="description"><meta content="404 | Not Found" property="og:title"><meta │
+│ content="The server cannot find the requested page." property="og:description"><meta content="404 | Not Found"       │
+│ property="twitter:title"><meta content="The server cannot find the requested page."                                  │
+│ property="twitter:description"><link href="data:image/svg+xml, %3Csvg version='1.0'                                  │
+│ xmlns='http://www.w3.org/2000/svg' width='96.000000pt' height='96.000000pt' viewBox='0 0 96.000000 96.000000'        │
+│ preserveAspectRatio='xMidYMid meet'%3E%3Cg transform='translate(0.000000,96.000000)                                  │
+│ scale(0.100000,-0.100000)'%0Afill='%23085577' stroke='none'%3E%3Cpath d='M535 863 c-22 -2 -139 -17 -260 -34 -228 -31 │
+│ -267 -43 -272 -85 -2%0A-10 23 -181 55 -379 l57 -360 400 0 400 0 20 40 c16 31 20 59 19 125 -1 100%0A-24 165 -73 199   │
+│ -41 29 -46 57 -22 111 30 67 29 188 -3 256 -13 28 -37 60 -53%0A72 -55 39 -169 62 -268 55z m-15 -348 c30 -16 60 -61 60 │
+│ -90 0 -10 -8 -33 -17%0A-52 -16 -34 -16 -41 0 -116 9 -44 15 -82 12 -85 -6 -7 -92 -21 -131 -21 l-31%0A-1 -6 85 c-4 75  │
+│ -8 89 -31 112 -20 20 -26 36 -26 70 0 38 5 50 34 79 39 39 86%0A45 136 19z'/%3E%3C/g%3E%3C/svg%3E" rel="icon"          │
+│ type="image/svg+xml"><style                                                                                          │
+│ nonce="1Sby5OZS0zN6Rd327t4HDQu5kgRJRyaE">:root{--color-bg-primary:#07354a;--color-text-primary:rgba(255, 255, 255,   │
+│ 0.86);--color-text-secondary:rgba(255, 255, 255,                                                                     │
+│ 0.6);--color-text-ok:#178a3e;--color-bg-ok:#082317;--color-bg-error:#270501;--color-text-error:#c5221f;--color-bg-wa │
+│ rning:#392605;--color-text-warning:#b05a00;--color-inverted:#efefef;--color-primary-light:#a3a3a3;--color-bw:#fff;-- │
+│ color-bw-green:#2eac68}body,html{margin:0;padding:0;min-height:100%;height:100%;width:100%;color:#000;color:var(--co │
+│ lor-text-primary);background-color:#fff;background-color:var(--color-bg-primary);font-family:-apple-system,BlinkMacS │
+│ ystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;word-break:keep-all}@media screen and   │
+│ (min-width:1800px){body,html{font-size:20px}}body{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-o │
+│ rient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column}main{margin:2em;flex:1;- │
+│ webkit-box-flex:1;-ms-flex:1;flex-grow:1}.error-header{display:flex;flex-direction:column;margin:1em}.request-info{d │
+│ isplay:flex;flex-wrap:wrap;color:var(--color-text-secondary);font-size:.6em;min-width:200px;margin-top:7px;margin-le │
+│ ft:calc(1% + 10px)}.request-info span+span::before{content:"|";margin:0                                              │
+│ .5em;color:var(--color-text-secondary)}.request-info code{background:rgba(255,255,255,.1);padding:.1em               │
+│ .4em;border-radius:3px}@media (max-width:600px){.request-info{flex-direction:column;align-items:flex-st              │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: PASS                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─ TC76 [Method] Method PUT ───────────────────────────────────────────────────────────────────────────────────────────┐
+│ REQUEST                                                                                                              │
+│ {                                                                                                                    │
+│   "method": "PUT",                                                                                                   │
+│   "url": "https://n8ndev.satnusa.com/webhook/SAP/MM/create_internal_order",                                          │
+│   "headers": {                                                                                                       │
+│     "Content-Type": "application/json",                                                                              │
+│     "environment": "UAT"                                                                                             │
+│   },                                                                                                                 │
+│   "body": {                                                                                                          │
+│     "odoo_id": 196970786,                                                                                            │
+│     "controlling_area": "SN00",                                                                                      │
+│     "company_code": "PTSN",                                                                                          │
+│     "description": "TESTing new field asf",                                                                          │
+│     "currency": "USD"                                                                                                │
+│   }                                                                                                                  │
+│ }                                                                                                                    │
+│ RESPONSE  status=404  time=558 ms                                                                                    │
+│ <!doctype html><html lang="en"><meta charset="UTF-8"><meta content="nofollow,noarchive,noindex"                      │
+│ name="robots"><title>404 | Not Found</title><meta content="width=device-width,initial-scale=1" name="viewport"><meta │
+│ content="IE=edge" http-equiv="X-UA-Compatible"><meta content="404 | Not Found" name="title"><meta content="The       │
+│ server cannot find the requested page." name="description"><meta content="404 | Not Found" property="og:title"><meta │
+│ content="The server cannot find the requested page." property="og:description"><meta content="404 | Not Found"       │
+│ property="twitter:title"><meta content="The server cannot find the requested page."                                  │
+│ property="twitter:description"><link href="data:image/svg+xml, %3Csvg version='1.0'                                  │
+│ xmlns='http://www.w3.org/2000/svg' width='96.000000pt' height='96.000000pt' viewBox='0 0 96.000000 96.000000'        │
+│ preserveAspectRatio='xMidYMid meet'%3E%3Cg transform='translate(0.000000,96.000000)                                  │
+│ scale(0.100000,-0.100000)'%0Afill='%23085577' stroke='none'%3E%3Cpath d='M535 863 c-22 -2 -139 -17 -260 -34 -228 -31 │
+│ -267 -43 -272 -85 -2%0A-10 23 -181 55 -379 l57 -360 400 0 400 0 20 40 c16 31 20 59 19 125 -1 100%0A-24 165 -73 199   │
+│ -41 29 -46 57 -22 111 30 67 29 188 -3 256 -13 28 -37 60 -53%0A72 -55 39 -169 62 -268 55z m-15 -348 c30 -16 60 -61 60 │
+│ -90 0 -10 -8 -33 -17%0A-52 -16 -34 -16 -41 0 -116 9 -44 15 -82 12 -85 -6 -7 -92 -21 -131 -21 l-31%0A-1 -6 85 c-4 75  │
+│ -8 89 -31 112 -20 20 -26 36 -26 70 0 38 5 50 34 79 39 39 86%0A45 136 19z'/%3E%3C/g%3E%3C/svg%3E" rel="icon"          │
+│ type="image/svg+xml"><style                                                                                          │
+│ nonce="y6qAZ6gM3jnEL6o1fHC7C52FDugN2TWC">:root{--color-bg-primary:#07354a;--color-text-primary:rgba(255, 255, 255,   │
+│ 0.86);--color-text-secondary:rgba(255, 255, 255,                                                                     │
+│ 0.6);--color-text-ok:#178a3e;--color-bg-ok:#082317;--color-bg-error:#270501;--color-text-error:#c5221f;--color-bg-wa │
+│ rning:#392605;--color-text-warning:#b05a00;--color-inverted:#efefef;--color-primary-light:#a3a3a3;--color-bw:#fff;-- │
+│ color-bw-green:#2eac68}body,html{margin:0;padding:0;min-height:100%;height:100%;width:100%;color:#000;color:var(--co │
+│ lor-text-primary);background-color:#fff;background-color:var(--color-bg-primary);font-family:-apple-system,BlinkMacS │
+│ ystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;word-break:keep-all}@media screen and   │
+│ (min-width:1800px){body,html{font-size:20px}}body{display:-webkit-box;display:-ms-flexbox;display:flex;-webkit-box-o │
+│ rient:vertical;-webkit-box-direction:normal;-ms-flex-direction:column;flex-direction:column}main{margin:2em;flex:1;- │
+│ webkit-box-flex:1;-ms-flex:1;flex-grow:1}.error-header{display:flex;flex-direction:column;margin:1em}.request-info{d │
+│ isplay:flex;flex-wrap:wrap;color:var(--color-text-secondary);font-size:.6em;min-width:200px;margin-top:7px;margin-le │
+│ ft:calc(1% + 10px)}.request-info span+span::before{content:"|";margin:0                                              │
+│ .5em;color:var(--color-text-secondary)}.request-info code{background:rgba(255,255,255,.1);padding:.1em               │
+│ .4em;border-radius:3px}@media (max-width:600px){.request-info{flex-direction:column;align-items:flex-st              │
+│ EXPECTED: Ditolak (4xx / pesan error)   RESULT: PASS                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                               SUMMARY                                                
+┌──────┬───────────┬─────────────────────────────────────────────────┬────────┬──────┬──────┬────────┐
+│ ID   │ Kategori  │ Skenario                                        │  Exp   │ HTTP │   ms │ Result │
+├──────┼───────────┼─────────────────────────────────────────────────┼────────┼──────┼──────┼────────┤
+│ TC01 │ Positive  │ Payload valid (baseline)                        │   OK   │ 200  │  981 │  PASS  │
+│ TC02 │ Positive  │ Currency IDR                                    │   OK   │ 200  │  842 │  PASS  │
+│ TC03 │ Positive  │ Currency SGD                                    │   OK   │ 200  │  866 │  PASS  │
+│ TC04 │ Positive  │ Description pas 40 char                         │   OK   │ 200  │  964 │  PASS  │
+│ TC05 │ Positive  │ Description 1 char                              │   OK   │ 200  │ 1083 │  PASS  │
+│ TC06 │ Positive  │ Description angka & simbol umum                 │   OK   │ 200  │  892 │  PASS  │
+│ TC07 │ Positive  │ Ada field tambahan tak dikenal (diabaikan)      │   OK   │ 200  │  883 │  PASS  │
+│ TC10 │ Mandatory │ Field 'odoo_id' tidak dikirim                   │  ERR   │ 200  │ 1361 │  FAIL  │
+│ TC11 │ Mandatory │ Field 'controlling_area' tidak dikirim          │  ERR   │ 200  │ 1257 │  FAIL  │
+│ TC12 │ Mandatory │ Field 'company_code' tidak dikirim              │  ERR   │ 200  │ 1088 │  FAIL  │
+│ TC13 │ Mandatory │ Field 'description' tidak dikirim               │  ERR   │ 200  │  896 │  FAIL  │
+│ TC14 │ Mandatory │ Field 'currency' tidak dikirim                  │  ERR   │ 200  │  893 │  FAIL  │
+│ TC15 │ Mandatory │ Field 'controlling_area' string kosong          │  ERR   │ 200  │  953 │  FAIL  │
+│ TC16 │ Mandatory │ Field 'company_code' string kosong              │  ERR   │ 200  │  888 │  FAIL  │
+│ TC17 │ Mandatory │ Field 'description' string kosong               │  ERR   │ 200  │  840 │  FAIL  │
+│ TC18 │ Mandatory │ Field 'currency' string kosong                  │  ERR   │ 200  │  973 │  FAIL  │
+│ TC20 │ Mandatory │ Field 'odoo_id' = null                          │  ERR   │ 200  │  946 │  FAIL  │
+│ TC21 │ Mandatory │ Field 'controlling_area' = null                 │  ERR   │ 200  │  865 │  FAIL  │
+│ TC22 │ Mandatory │ Field 'company_code' = null                     │  ERR   │ 200  │  855 │  FAIL  │
+│ TC23 │ Mandatory │ Field 'description' = null                      │  ERR   │ 200  │  861 │  FAIL  │
+│ TC24 │ Mandatory │ Field 'currency' = null                         │  ERR   │ 200  │  896 │  FAIL  │
+│ TC25 │ Mandatory │ Description hanya spasi                         │  ERR   │ 200  │ 1103 │  FAIL  │
+│ TC26 │ Mandatory │ Body kosong {}                                  │  ERR   │ 200  │  953 │  FAIL  │
+│ TC30 │ Invalid   │ Controlling area tidak ada (XXXX)               │  ERR   │ 200  │  815 │  FAIL  │
+│ TC31 │ Invalid   │ Company code tidak ada (ZZZZ)                   │  ERR   │ 200  │  822 │  FAIL  │
+│ TC32 │ Invalid   │ Currency tidak ada (ABC)                        │  ERR   │ 200  │  835 │  FAIL  │
+│ TC33 │ Invalid   │ Currency huruf kecil (usd)                      │ REVIEW │ 200  │ 1109 │ REVIEW │
+│ TC34 │ Invalid   │ Controlling area huruf kecil (sn00)             │ REVIEW │ 200  │  860 │ REVIEW │
+│ TC35 │ Invalid   │ Controlling area > 4 char                       │  ERR   │ 200  │  962 │  FAIL  │
+│ TC36 │ Invalid   │ Company code > 4 char                           │  ERR   │ 200  │  910 │  FAIL  │
+│ TC37 │ Invalid   │ Currency > 5 char                               │  ERR   │ 200  │ 1011 │  FAIL  │
+│ TC38 │ Invalid   │ Description > 40 char                           │  ERR   │ 200  │  815 │  FAIL  │
+│ TC39 │ Invalid   │ Description 500 char                            │  ERR   │ 200  │  767 │  FAIL  │
+│ TC40 │ Type      │ odoo_id berupa string angka                     │ REVIEW │ 200  │  678 │ REVIEW │
+│ TC41 │ Type      │ odoo_id berupa huruf                            │  ERR   │ 200  │  787 │  FAIL  │
+│ TC42 │ Type      │ odoo_id = 0                                     │  ERR   │ 200  │  761 │  FAIL  │
+│ TC43 │ Type      │ odoo_id negatif                                 │  ERR   │ 200  │  839 │  FAIL  │
+│ TC44 │ Type      │ odoo_id desimal                                 │  ERR   │ 200  │  886 │  FAIL  │
+│ TC45 │ Type      │ odoo_id sangat besar                            │  ERR   │ 200  │  772 │  FAIL  │
+│ TC46 │ Type      │ odoo_id boolean                                 │  ERR   │ 200  │  897 │  FAIL  │
+│ TC47 │ Type      │ description berupa angka                        │ REVIEW │ 200  │  835 │ REVIEW │
+│ TC48 │ Type      │ currency berupa array                           │  ERR   │ 200  │ 1131 │  FAIL  │
+│ TC49 │ Type      │ company_code berupa object                      │  ERR   │ 200  │  818 │  FAIL  │
+│ TC50 │ Security  │ Description unicode/emoji                       │ REVIEW │ 200  │  897 │ REVIEW │
+│ TC51 │ Security  │ Description SQL injection                       │  ERR   │ 200  │ 1018 │  FAIL  │
+│ TC52 │ Security  │ Description script/XSS                          │  ERR   │ 200  │  863 │  FAIL  │
+│ TC53 │ Security  │ Description spasi depan/belakang                │ REVIEW │ 200  │  899 │ REVIEW │
+│ TC54 │ Security  │ Description ada newline                         │ REVIEW │ 200  │ 1058 │ REVIEW │
+│ TC60 │ Duplicate │ Kirim odoo_id sama 2x (call ke-2 harus ditolak) │  DUP   │ 200  │  915 │  FAIL  │
+│ TC70 │ Header    │ Tanpa header environment                        │  ERR   │ 200  │  755 │  PASS  │
+│ TC71 │ Header    │ Header environment tidak valid (XYZ)            │  ERR   │ 200  │  696 │  PASS  │
+│ TC72 │ Header    │ Content-Type text/plain                         │  ERR   │ 200  │ 7709 │  FAIL  │
+│ TC73 │ Header    │ Body JSON rusak                                 │  ERR   │ 422  │  552 │  PASS  │
+│ TC74 │ Header    │ Body berupa array                               │  ERR   │ 200  │ 1103 │  FAIL  │
+│ TC75 │ Method    │ Method GET                                      │  ERR   │ 404  │  555 │  PASS  │
+│ TC76 │ Method    │ Method PUT                                      │  ERR   │ 404  │  558 │  PASS  │
+└──────┴───────────┴─────────────────────────────────────────────────┴────────┴──────┴──────┴────────┘
+┌───────────────────────────── RESULT ─────────────────────────────┐
+│ PASS 12   FAIL 37   REVIEW 7   SKIP 0   | Total 56 | Durasi 134s │
+└──────────────────────────────────────────────────────────────────┘
