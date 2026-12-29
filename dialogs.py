@@ -39,7 +39,7 @@ $spec = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__SPEC__'))
 $accent = [Drawing.Color]::FromArgb(0, 120, 212)
 $danger = [Drawing.Color]::FromArgb(196, 43, 28)
 $font   = New-Object Drawing.Font('Segoe UI', 10)
-$bold   = New-Object Drawing.Font('Segoe UI Semibold', 12)
+$bold   = New-Object Drawing.Font('Segoe UI Semibold', 13)
 $state = @{ ok = $false }      # hashtable = referensi, aman diubah dari event handler
 
 $form = New-Object Windows.Forms.Form
@@ -53,13 +53,38 @@ $form.StartPosition = 'CenterScreen'
 $form.TopMost = $true
 $form.AutoSize = $true
 $form.AutoSizeMode = 'GrowAndShrink'
-$form.Padding = New-Object Windows.Forms.Padding(20, 16, 20, 16)
+
+$headColor = $accent
+if ($spec.kind -eq 'error' -or $spec.danger) { $headColor = $danger }
+
+# Susunan: header berwarna / isi / tombol. Dock Fill = selebar form
+$root = New-Object Windows.Forms.TableLayoutPanel
+$root.ColumnCount = 1
+$root.AutoSize = $true
+$root.AutoSizeMode = 'GrowAndShrink'
+$form.Controls.Add($root)
+
+$head = New-Object Windows.Forms.Label
+$head.Text = $spec.title
+$head.Font = $bold
+$head.ForeColor = [Drawing.Color]::White
+$head.BackColor = $headColor
+$head.AutoSize = $true
+$head.UseMnemonic = $false
+$head.Dock = 'Fill'
+$head.Margin = New-Object Windows.Forms.Padding(0)
+$head.Padding = New-Object Windows.Forms.Padding(20, 14, 20, 14)
+$head.MaximumSize = New-Object Drawing.Size(480, 0)
+$root.Controls.Add($head)
 
 $main = New-Object Windows.Forms.FlowLayoutPanel
 $main.FlowDirection = 'TopDown'
 $main.WrapContents = $false
 $main.AutoSize = $true
-$form.Controls.Add($main)
+$main.Margin = New-Object Windows.Forms.Padding(0)
+$main.Padding = New-Object Windows.Forms.Padding(20, 16, 20, 8)
+$main.MinimumSize = New-Object Drawing.Size(480, 0)
+$root.Controls.Add($main)
 
 function Add-Label($text, $f, $color) {
     $l = New-Object Windows.Forms.Label
@@ -79,10 +104,10 @@ function New-Btn($text, $primary) {
     $b.Size = New-Object Drawing.Size(100, 34)
     $b.Cursor = 'Hand'
     if ($primary) {
-        $b.BackColor = $accent; $b.ForeColor = [Drawing.Color]::White
+        $b.BackColor = $headColor; $b.ForeColor = [Drawing.Color]::White
         $b.FlatAppearance.BorderSize = 0
     } else {
-        $b.BackColor = [Drawing.Color]::FromArgb(243, 243, 243)
+        $b.BackColor = [Drawing.Color]::White
         $b.FlatAppearance.BorderColor = [Drawing.Color]::FromArgb(200, 200, 200)
     }
     return $b
@@ -90,7 +115,7 @@ function New-Btn($text, $primary) {
 function Add-Input($label, $text, $password) {
     Add-Label $label $font $null | Out-Null
     $t = New-Object Windows.Forms.TextBox
-    $t.Width = 300
+    $t.Width = 436
     $t.Text = $text
     $t.UseSystemPasswordChar = [bool]$password
     $t.Margin = New-Object Windows.Forms.Padding(0, 0, 0, 12)
@@ -98,17 +123,13 @@ function Add-Input($label, $text, $password) {
     return $t
 }
 
-$headColor = $accent
-if ($spec.kind -eq 'error' -or $spec.danger) { $headColor = $danger }
-Add-Label $spec.title $bold $headColor | Out-Null
-
 $focus = $null
 switch ($spec.kind) {
     'choice' {
         Add-Label $spec.message $font $null | Out-Null
         $combo = New-Object Windows.Forms.ComboBox
         $combo.DropDownStyle = 'DropDown'
-        $combo.Width = 300
+        $combo.Width = 436
         $combo.Font = New-Object Drawing.Font('Segoe UI', 11)
         foreach ($o in $spec.options) { [void]$combo.Items.Add($o) }
         $combo.Text = $spec.default
@@ -156,7 +177,7 @@ switch ($spec.kind) {
         $tb.Multiline = $true
         $tb.AcceptsReturn = $true
         $tb.ScrollBars = 'Vertical'
-        $tb.Width = 300
+        $tb.Width = 436
         $tb.Height = 90
         $tb.Text = ($spec.default -replace "`r?`n", "`r`n")
         $tb.Margin = New-Object Windows.Forms.Padding(0, 0, 0, 12)
@@ -181,8 +202,11 @@ switch ($spec.kind) {
         $box.BorderStyle = 'None'
         $box.BackColor = [Drawing.Color]::White
         $box.Text = ($spec.message -replace "`r?`n", "`r`n")
-        $box.ScrollBars = 'Vertical'
-        $box.Size = New-Object Drawing.Size(400, 120)
+        # Tinggi ikut isi pesan; scrollbar hanya kalau pesan panjang
+        $area = New-Object Drawing.Size(370, 9999)
+        $h = [Windows.Forms.TextRenderer]::MeasureText($box.Text, $font, $area, 'WordBreak, TextBoxControl').Height + 10
+        if ($h -gt 280) { $h = 280; $box.ScrollBars = 'Vertical' }
+        $box.Size = New-Object Drawing.Size(390, [Math]::Max($h, 40))
         $row.Controls.Add($box)
         $row.Margin = New-Object Windows.Forms.Padding(0, 0, 0, 12)
         $main.Controls.Add($row)
@@ -195,8 +219,10 @@ switch ($spec.kind) {
 $buttons = New-Object Windows.Forms.FlowLayoutPanel
 $buttons.FlowDirection = 'RightToLeft'
 $buttons.AutoSize = $true
-$buttons.Width = 300
-$buttons.Anchor = 'Right'
+$buttons.Dock = 'Fill'
+$buttons.BackColor = [Drawing.Color]::FromArgb(243, 243, 243)
+$buttons.Margin = New-Object Windows.Forms.Padding(0)
+$buttons.Padding = New-Object Windows.Forms.Padding(16, 10, 16, 10)
 $ok = New-Btn $okText $true
 $ok.Add_Click({ & $onOk; $form.Close() })
 $buttons.Controls.Add($ok)
@@ -209,7 +235,7 @@ if ($cancelText) {
 } else {
     $form.CancelButton = $ok
 }
-$main.Controls.Add($buttons)
+$root.Controls.Add($buttons)
 
 # Langsung di depan + fokus siap ketik
 $form.Add_Shown({
@@ -228,7 +254,8 @@ def _run_form(spec):
     if not IS_WINDOWS:
         return None
     spec_b64 = base64.b64encode(json.dumps(spec).encode("utf-8")).decode()
-    script = _PS_FORM.replace("__SPEC__", spec_b64)
+    # indentasi dibuang: command line Windows maks 32.767 karakter, sisanya untuk isi pesan
+    script = "\n".join(ln.strip() for ln in _PS_FORM.splitlines()).replace("__SPEC__", spec_b64)
     encoded = base64.b64encode(script.encode("utf-16-le")).decode()
     try:
         proc = subprocess.run(
