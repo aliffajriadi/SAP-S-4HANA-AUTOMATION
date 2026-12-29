@@ -8,7 +8,8 @@ Upload file PP03 -> GI komponen (261) + GR barang jadi (101):
 Hasil dicocokkan lewat UNIQUE_ID (baris 101 tampil paling atas di SAP).
 Tidak pernah upload ulang otomatis, supaya tidak dobel posting.
 
-Popup "SAP GUI Security" diklik manual (Allow). Script menunggu.
+Popup "SAP GUI Security": centang Remember My Decision + Allow sekali (path file tetap).
+Selama popup terbuka, script menunggu.
 
 Tes sendiri (dari folder project):
   python -m blocks.gigr.upload_gi_gr --file "output\\PP003_xxx.xlsx"               # cek file saja
@@ -88,7 +89,7 @@ def run_upload(s, path, ids, test, ok_types=OK_TYPES):
     if bool(find(s, CHK_TEST).selected) != test:   # jangan sampai "test" jadi posting sungguhan
         raise SapError(f"{TCODE}: centang CB_TEST tidak sesuai. Upload tidak dijalankan.")
     log.info(f"{TCODE}: upload {'TEST' if test else 'SUNGGUHAN'}. "
-             f"Kalau muncul popup SAP GUI Security, klik Allow.")
+             f"Kalau muncul popup SAP GUI Security, centang Remember My Decision lalu Allow.")
     vkey(s, 8)
     if has_popup(s):
         raise SapError(f"popup setelah execute: '{find(s, 'wnd[1]').Text}'")

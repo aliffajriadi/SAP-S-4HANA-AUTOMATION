@@ -4,7 +4,8 @@ blocks/gigr/pp03.py - Blok: create_pp03_file (template upload GI/GR, ZPP_UPLOAD_
 Tugas blok ini HANYA menyiapkan file Excel (tidak menyentuh SAP). Satu file per PRO:
   - 1 baris per komponen (movement type 261), lalu 1 baris terakhir barang jadi (101).
   - File hasil = salinan output\\PP003.xlsx (dari templates\\, sama seperti PP04).
-    Baris 1-5 tidak diubah, data mulai baris 6.
+    Baris 1-5 tidak diubah, data mulai baris 6. Disimpan bertanggal (riwayat), lalu disalin ke
+    output\\PP003_upload.xlsx (nama tetap) untuk di-upload.
   - Batch barang jadi = nomor PRO.
 
 Tes sendiri (dari folder project; komponen & batch dibaca dari SAP, tidak ada yang diubah):
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from app_paths import ensure_output_file, output_dir
+from app_paths import copy_for_upload, ensure_output_file, output_dir
 from blocks.bom.pp04 import next_ids              # ID & counter sama dengan PP04 -> tidak bentrok
 from sap_core import SapError, log
 
@@ -114,12 +115,14 @@ def create_pp03_file(stock, gr_qty, gr_uom, gr_sloc, run_dt=None, dry_run=False)
     workbook = open_template()
     write_rows(workbook.worksheets[0], rows)
     target = output_dir() / f"{Path(TEMPLATE_NAME).stem}_{stock['pro_number']}_{run_dt:%Y%m%d_%H%M%S}.xlsx"
+    upload_file = None
     if dry_run:
         log.info(f"[DRY-RUN] {len(rows)} baris valid, file TIDAK ditulis ({target.name})")
     else:
         workbook.save(target)
+        upload_file = str(copy_for_upload(target, TEMPLATE_NAME))
         log.info(f"File PP03 dibuat: {target} ({len(rows)} baris)")
-    return {"file": None if dry_run else str(target), "pro_number": stock["pro_number"],
+    return {"file": upload_file, "history_file": None if dry_run else str(target), "pro_number": stock["pro_number"],
             "count": len(rows), "gr_batch": rows[-1]["batch"], "gr_qty": gr_qty,
             "gr_uom": rows[-1]["uom"], "gr_sloc": rows[-1]["sloc"], "rows": rows, "dry_run": dry_run}
 

@@ -15,12 +15,12 @@ import json
 import random
 from datetime import date, datetime
 
-from app_paths import logs_dir
+from app_paths import logs_dir, upload_path
 from blocks.gigr.check_stock import check_stock, print_summary
 from blocks.gigr.co02 import prepare_pro
 from blocks.gigr.migo import add_stock
 from blocks.gigr.order_info import read_order_info, wait_order_info
-from blocks.gigr.pp03 import create_pp03_file, open_template
+from blocks.gigr.pp03 import TEMPLATE_NAME, create_pp03_file, open_template
 from blocks.gigr.upload_gi_gr import upload_gi_gr
 from sap_core import SapError, log
 
@@ -147,7 +147,7 @@ def post_order(s, ctx, stock, save):
     done = {"pro_number": number, "material": stock["material"], "gr_batch": excel["gr_batch"],
             "gr_qty": excel["gr_qty"], "gr_uom": excel["gr_uom"], "gr_sloc": excel["gr_sloc"],
             "gi_documents": posted["gi_documents"], "gr_documents": posted["gr_documents"],
-            "warnings": posted["warnings"], "file": excel["file"], "delivered_ok": False}
+            "warnings": posted["warnings"], "file": excel["history_file"], "delivered_ok": False}
     result["done"].append(done)
     save()                                        # sudah terposting: catat sebelum cek berikutnya
     after = wait_order_info(s, number, lambda i: i["delivered"] == done["gr_qty"])
@@ -186,6 +186,7 @@ def run_gigr(s, ctx, save=lambda: None):
     dry_run = ctx["dry_run"]
     result = ctx["gigr"] = {"stock": [], "migo": [], "co02": [], "done": [], "skipped": []}
     open_template()                               # template bermasalah -> ketahuan sebelum SAP diubah
+    upload_path(TEMPLATE_NAME)                    # file upload masih terbuka di Excel -> sama
 
     # 1. PRO yang sudah selesai dilewati
     infos = {}

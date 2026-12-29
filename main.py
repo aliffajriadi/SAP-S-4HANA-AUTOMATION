@@ -49,7 +49,7 @@ import sys
 import traceback
 from datetime import date, datetime
 
-from app_paths import check_not_locked, ensure_output_file, logs_dir
+from app_paths import check_not_locked, ensure_output_file, logs_dir, upload_path
 from blocks.bom.search import (XIAOMI_CUSTOMER, XIAOMI_MATERIAL_PATTERN,
                         choose_plant_and_mode, find_bom_header)
 from blocks.bom.cs02 import BomPopupError, trim_bom_items
@@ -627,6 +627,7 @@ def main():
             # supaya masalah file ketahuan sebelum menyentuh SAP
             pp04 = ensure_output_file()
             check_not_locked(pp04)
+            upload_path(pp04.name)                 # file upload masih terbuka di Excel -> error
             ctx["pp04_file"] = str(pp04)
         s = get_session(args.sysid, args.client)   # termasuk cek BLOCKED_CLIENTS
         ctx["system"] = system_key(s)

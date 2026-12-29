@@ -3,7 +3,8 @@ blocks/bom/pp04.py - Blok: create_pp04_file (template upload Create PRO, ZPP_UPL
 
 Tugas blok ini HANYA menyiapkan file Excel (tidak menyentuh SAP):
   1 baris = 1 PRO, tanpa komponen (komponen diambil SAP dari BOM standar).
-  File hasil = salinan dari output\\PP04.xlsx, data mulai baris 6.
+  File hasil = salinan dari output\\PP004.xlsx, data mulai baris 6. Disimpan bertanggal (riwayat),
+  lalu disalin ke output\\PP004_upload.xlsx (nama tetap) untuk di-upload.
   Baris 1-5 (header + keterangan) TIDAK diubah. Kolom dicari dari nama teknis di baris 1.
 
 Aturan penting:
@@ -26,7 +27,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 
-from app_paths import TEMPLATE_NAME, ensure_output_file, logs_dir, output_dir
+from app_paths import TEMPLATE_NAME, copy_for_upload, ensure_output_file, logs_dir, output_dir
 from sap_core import SapError, log
 
 # --- Layout template ---
@@ -249,14 +250,16 @@ def create_pp04_file(plant, material, qty=DEFAULT_QTY, start_date=None, finish_d
 
     stem = Path(TEMPLATE_NAME).stem
     target = output_dir() / f"{stem}_{plant}_{run_dt:%Y%m%d_%H%M%S}.xlsx"
+    upload_file = None
     if dry_run:
         log.info(f"[DRY-RUN] {count} baris valid, file TIDAK ditulis ({target.name})")
     else:
         write_pp04(rows, headers, ws, wb, target)
+        upload_file = str(copy_for_upload(target, TEMPLATE_NAME))
         log.info(f"File PP04 dibuat: {target} ({count} baris, mulai baris {FIRST_DATA_ROW})")
 
     return {
-        "file": None if dry_run else str(target), "plant": plant, "material": rows[0][COL_MATERIAL],
+        "file": upload_file, "history_file": None if dry_run else str(target), "plant": plant, "material": rows[0][COL_MATERIAL],
         "count": count, "ids": ids, "qty": int(qty),
         "start_date": start_date.isoformat(), "finish_date": finish_date.isoformat(),
         "dry_run": dry_run,

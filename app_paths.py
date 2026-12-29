@@ -77,6 +77,20 @@ def check_not_locked(path):
         raise SapError(f"File {Path(path).name} masih terbuka. Tutup dulu di Excel, lalu jalankan ulang.")
 
 
+def upload_path(template_name):
+    """Path TETAP file yang di-upload ke SAP, mis. output\\PP004_upload.xlsx.
+    Nama tidak boleh berubah: izin "Remember My Decision" di SAP GUI Security berlaku per path."""
+    path = output_dir() / f"{Path(template_name).stem}_upload.xlsx"
+    if path.exists():
+        check_not_locked(path)
+    return path
+
+
+def copy_for_upload(source, template_name):
+    """Timpa file upload dengan isi `source` (file riwayat bertanggal). Return path tetapnya."""
+    return Path(shutil.copyfile(source, upload_path(template_name)))
+
+
 if __name__ == "__main__":
     print("frozen    :", is_frozen())
     print("app_dir   :", app_dir())
