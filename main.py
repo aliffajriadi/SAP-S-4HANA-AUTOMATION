@@ -12,10 +12,12 @@ Pakai (dari folder AUTOMATION CREATE PRO):
   python main.py --max-items 18                  # dialog awal: pilih fase (PRO / GI/GR / Confirm ...)
   python main.py --run pro                       # hanya PRO (tanpa dialog pilih fase)
   python main.py --run pro,gigr                  # 1 alur: PRO baru langsung diproses GI/GR
+  python main.py --run pro,gigr,confirm          # 1 alur sampai konfirmasi
+  python main.py --run confirm --pro-numbers 1100290147   # PRO yang sudah GR
   python main.py --run gigr --pro-numbers 1100290147,1100290148
                                                  # GI/GR untuk PRO yang sudah ada
   (kombinasi: pro | gigr | confirm | pro,gigr | gigr,confirm | pro,gigr,confirm;
-   pro + confirm tanpa gigr ditolak. Urutan otomatis. Confirm belum tersedia.)
+   pro + confirm tanpa gigr ditolak. Urutan otomatis.)
   python main.py --max-items 18 --dry-run        # CS02 cek saja
   python main.py --until bom                     # berhenti setelah fase bom
   python main.py --plant SM11 --xiaomi
@@ -28,6 +30,7 @@ Folder kerja (logs\\, output\\) = folder .exe (atau folder project saat python).
 Build exe (jalankan dari folder project, templates\\PP04.xlsx harus ada):
   python -m PyInstaller --onefile --console --name sap_pro_chain --paths . ^
       --add-data "templates\\PP004.xlsx;." --add-data "templates\\PP003.xlsx;." ^
+      --add-data "templates\\PP006.xlsx;." ^
       --hidden-import openpyxl ^
       --hidden-import win32com.client --hidden-import pythoncom --hidden-import pywintypes ^
       --hidden-import dialogs --hidden-import app_paths --hidden-import sap_core ^
@@ -39,6 +42,8 @@ Build exe (jalankan dari folder project, templates\\PP04.xlsx harus ada):
       --hidden-import blocks.gigr.check_stock --hidden-import blocks.gigr.co02 ^
       --hidden-import blocks.gigr.migo --hidden-import blocks.gigr.order_info ^
       --hidden-import blocks.gigr.pp03 --hidden-import blocks.gigr.upload_gi_gr ^
+      --hidden-import blocks.confirmation.pp06 --hidden-import blocks.confirmation.upload_conf ^
+      --hidden-import blocks.confirmation.run_confirm ^
       --hidden-import win32clipboard main.py
   (blok fase baru, mis. blocks.gigr.xxx, ditambah sebagai --hidden-import juga)
 """
@@ -59,6 +64,7 @@ from blocks.bom.planned_order import (DEFAULT_QTY, PlannedOrderRejected, create_
 from blocks.bom.pp04 import create_pp04_file
 from blocks.bom.upload_pro import UploadRowError, upload_pro
 from blocks.bom.routing import check_routing
+from blocks.confirmation.run_confirm import check_files as check_confirm_files, run_confirm
 from blocks.gigr.run_gigr import run_gigr
 from sap_core import SapError, SapNoData, get_session, log
 from skiplist import add_skipped, load_skipped, system_key
@@ -271,8 +277,18 @@ def created_orders_text(result, skipped=None):
     return text
 
 
-def show_created_orders(result, skipped=None):
-    show_message("Upload PRO sukses", created_orders_text(result, skipped))
+def finish_group(ctx, group, title, text):
+    """Fase selesai. Masih ada fase berikutnya -> cukup log (jangan berhenti menunggu klik OK).
+    Fase terakhir -> satu dialog berisi hasil semua fase yang jalan."""
+    ctx.setdefault("summary", []).append([GROUP_TITLE[group], text])
+    if ctx.get("last_group", group) != group:
+        log.info(f"Fase {GROUP_TITLE[group]} selesai -> lanjut fase berikutnya\n{text}")
+        return
+    parts = ctx["summary"]
+    if len(parts) > 1:
+        title = " + ".join(name for name, _ in parts) + " selesai"
+        text = "\n\n".join(f"--- {name} ---\n{part}" for name, part in parts)
+    show_message(title, text)
 
 
 def step_upload_pro(s, ctx):
@@ -284,26 +300,20 @@ def step_upload_pro(s, ctx):
     result = upload_pro(s, pp04["file"], pp04["count"], dry_run=False)
     ctx["upload_pro"] = result                  # orders (AUFNR_OUT) dipakai fase GI/GR nanti
     ctx["pro_numbers"] = result["orders"]
-    if ctx.get("chained"):                      # lanjut GI/GR: jangan berhenti menunggu klik OK
-        log.info(f"PRO dibuat: {', '.join(result['orders'])} -> lanjut GI/GR")
-    else:
-        show_created_orders(result, ctx.get("skipped_materials"))
+    finish_group(ctx, "pro", "Upload PRO sukses",
+                 created_orders_text(result, ctx.get("skipped_materials")))
 
 
 def step_gigr(s, ctx):
     """Fase GI/GR - cek stok, MIGO kalau kurang, CO02, isi PP03, upload GI/GR. Isinya di blocks/gigr/run_gigr.py."""
     text = run_gigr(s, ctx, save=lambda: save_context(ctx))
-    title = "Fase GI/GR selesai"
-    if ctx.get("chained"):                      # satu dialog untuk PRO + GI/GR
-        title = "PRO + GI/GR selesai"
-        text = (created_orders_text(ctx["upload_pro"], ctx.get("skipped_materials"))
-                + "\n\n--- GI/GR ---\n" + text)
-    show_message(title, text)
+    finish_group(ctx, "gigr", "Fase GI/GR selesai", text)
 
 
 def step_confirm(s, ctx):
-    """Fase Confirm - placeholder. Blok menyusul (ZPP_UPLOAD_CONF)."""
-    raise SapError(f"Blok Confirm belum tersedia. Nomor PRO: {ctx.get('pro_numbers')}")
+    """Fase Confirm - isi PP06, ZPP_UPLOAD_CONF. Isinya di blocks/confirmation/run_confirm.py."""
+    text = run_confirm(s, ctx, save=lambda: save_context(ctx))
+    finish_group(ctx, "confirm", "Fase Confirm selesai", text)
 
 
 # Urutan fase. Fase baru tinggal ditambah di sini.
@@ -320,7 +330,7 @@ MATERIAL_PHASES = [
     ("upload_pro", step_upload_pro),
 ]
 GIGR_PHASES = [("gigr", step_gigr)]            # isi: blocks/gigr/run_gigr.py
-CONFIRM_PHASES = [("confirm", step_confirm)]   # ZPP_UPLOAD_CONF (blok menyusul)
+CONFIRM_PHASES = [("confirm", step_confirm)]   # isi: blocks/confirmation/run_confirm.py
 PHASES = PRE_PHASES + MATERIAL_PHASES + GIGR_PHASES + CONFIRM_PHASES   # pilihan --until
 
 # ---- Pilihan fase yang dijalankan (dialog awal / --run) ----
@@ -334,7 +344,7 @@ RUN_COMBOS = (                                     # kombinasi yang boleh
 GROUP_TITLE = {"pro": "PRO", "gigr": "GI/GR", "confirm": "Confirm"}
 GROUP_ALIASES = {"gi/gr": "gigr", "gi": "gigr", "gr": "gigr", "gi_gr": "gigr",
                  "confirmation": "confirm", "conf": "confirm", "konfirmasi": "confirm"}
-GROUP_READY = {"pro": True, "gigr": True, "confirm": False}    # ubah ke True saat bloknya jadi
+GROUP_READY = {"pro": True, "gigr": True, "confirm": True}    # ubah ke True saat bloknya jadi
 
 
 # ============================================================================
@@ -443,6 +453,24 @@ def parse_run(text):
             raise SapError("Confirm harus lewat GI/GR. Pilih PRO + GI/GR + Confirm.")
         raise SapError("Kombinasi fase tidak diizinkan.")
     return chosen
+
+
+def last_group(groups, until=None):
+    """Grup terakhir yang benar-benar jalan (--until bisa menghentikan lebih awal)."""
+    if "pro" in groups and until in [n for n, _ in PRE_PHASES + MATERIAL_PHASES]:
+        return "pro"
+    return until if until in groups else groups[-1]
+
+
+def resume_note(ctx, group):
+    """Petunjuk melanjutkan kalau gagal di tengah rantai fase. Kosong kalau gagal di fase pertama."""
+    groups = ctx["run"]
+    if group not in groups[1:]:
+        return ""
+    i = groups.index(group)
+    return (f"\n\nSudah selesai: {', '.join(GROUP_TITLE[g] for g in groups[:i])} "
+            f"(PRO {', '.join(ctx.get('pro_numbers') or [])}). Setelah masalahnya beres, jalankan lagi "
+            f"dengan centang {' + '.join(GROUP_TITLE[g] for g in groups[i:])} saja.")
 
 
 def choose_run(run_arg=None):
@@ -609,9 +637,7 @@ def main():
     ctx = {
         "started": datetime.now().isoformat(timespec="seconds"),
         "run": list(groups),
-        # PRO + GI/GR jadi 1 alur (kecuali --until berhenti sebelum GI/GR)
-        "chained": ("pro" in groups and "gigr" in groups
-                    and args.until not in [n for n, _ in PRE_PHASES + MATERIAL_PHASES]),
+        "last_group": last_group(groups, args.until),   # fase yang menampilkan dialog selesai
         "plant": plant, "xiaomi": xiaomi, "max_items": args.max_items,
         "candidates": args.candidates, "dry_run": args.dry_run,
         "start_date": args.start_date or date.today().isoformat(),
@@ -629,6 +655,8 @@ def main():
             check_not_locked(pp04)
             upload_path(pp04.name)                 # file upload masih terbuka di Excel -> error
             ctx["pp04_file"] = str(pp04)
+        if "confirm" in groups:
+            check_confirm_files()                  # template PP006 bermasalah -> sebelum fase mana pun
         s = get_session(args.sysid, args.client)   # termasuk cek BLOCKED_CLIENTS
         ctx["system"] = system_key(s)
         if "pro" not in groups:
@@ -646,11 +674,7 @@ def main():
         name = ctx.get("current_phase", "?")
         ctx["failed_phase"], ctx["error"] = name, str(e)
         save_context(ctx)
-        note = ""
-        if ctx.get("chained") and name == "gigr":
-            note = (f"\n\nPRO sudah dibuat: {', '.join(ctx['pro_numbers'])}. "
-                    f"Untuk melanjutkan, jalankan lagi dengan centang GI/GR saja.")
-        report_error(f"Fase {name} gagal", f"{e}{note}\n\nLog: {logs_dir()}")
+        report_error(f"Fase {name} gagal", f"{e}{resume_note(ctx, name)}\n\nLog: {logs_dir()}")
         raise SystemExit(1)
 
     log.info(f"Selesai ({' -> '.join(GROUP_TITLE[g] for g in groups)}). "

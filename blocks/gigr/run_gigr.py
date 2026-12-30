@@ -26,7 +26,6 @@ from sap_core import SapError, log
 
 READY_STATUS = "MFG"                              # user status sebelum GI/GR
 FINISHED_STATUSES = {"CMP", "TECO"}               # user status yang sudah lewat MFG
-SKIP_FILE = "gigr_skipped.json"
 MAX_LINES = 20                                    # baris maksimum di dialog (sisanya di log)
 
 
@@ -50,13 +49,13 @@ def to_check_lines(stock_results):
             for r in stock_results for c in r["to_check"]]
 
 
-def skip_order(ctx, number, reason):
-    """Lewati PRO: catat di log, ctx, dan logs\\gigr_skipped.json."""
+def skip_order(ctx, number, reason, group="gigr"):
+    """Lewati PRO: catat di log, ctx[group], dan logs\\<group>_skipped.json (gigr / confirm)."""
     log.warning(f"PRO {number} dilewati: {reason}")
     entry = {"time": datetime.now().isoformat(timespec="seconds"), "system": ctx.get("system"),
              "pro_number": number, "reason": reason}
-    ctx["gigr"]["skipped"].append(entry)
-    path = logs_dir() / SKIP_FILE
+    ctx[group]["skipped"].append(entry)
+    path = logs_dir() / f"{group}_skipped.json"
     try:
         entries = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
