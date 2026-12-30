@@ -24,7 +24,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from sap_core import (SapError, check_success, close_popup, find, find_by_name, get_session, has_popup, log,
-                      run_tcode, set_text, status_bar, to_list, vkey)
+                      run_tcode, set_text, status_bar, to_list, vkey, wait)
 
 TCODE = "MIGO"
 # --- Nama field (dari capture). Dicari lewat nama: ID panjang & posisi kolom bisa berubah ---
@@ -33,6 +33,7 @@ CMB_REFERENCE = "GODYNPRO-REFDOC"
 FLD_MOVEMENT = "GODEFAULT_TV-BWART"
 FLD_HEADER_TEXT = "GOHEAD-BKTXT"
 BTN_HEADER_TOGGLE = "BUTTON_HEADER_TOGGLE"
+BTN_CLOSE_DETAIL = "BUTTON_ITEMDETAIL"            # hanya ada kalau Detail Data terbuka ("Close Detail Data")
 TBL_ITEMS = "SAPLMIGOTV_GOITEM"
 COL_MATERIAL_INPUT = "GOITEM-MAKTX"               # material diketik di kolom ini (sesuai rekaman)
 COL_QTY = "GOITEM-ERFMG"
@@ -70,7 +71,7 @@ def open_items(s):
     Return fungsi cell(row, column)."""
     table = get_field(s, TBL_ITEMS, types=("GuiTableControl",))
     names = [c.Name for c in to_list(table.Columns)]
-    positions = {}
+    positions, reasons = {}, {}
 
     def cell(row, column):
         if column not in positions:               # nama sel dicek, bukan hanya nama kolom
@@ -80,10 +81,12 @@ def open_items(s):
                     if table.GetCell(0, i).Name.endswith(column):
                         positions[column] = i
                         break
-                except Exception:
-                    continue
+                    reasons[i] = f"nama sel {table.GetCell(0, i).Name}"
+                except Exception as e:
+                    reasons[i] = f"sel tidak terbaca: {e}"
             else:
-                raise SapError(f"{TCODE}: kolom {column} tidak ada di tabel item")
+                detail = "; ".join(f"posisi {i}: {reasons.get(i)}" for i in likely) or "kolom tidak tampil di layout"
+                raise SapError(f"{TCODE}: sel {column} tidak ditemukan di tabel item ({detail})")
         return table.GetCell(row, positions[column])
     return cell
 
@@ -194,6 +197,20 @@ def set_transaction(s):
                        f"{(ACTION, REFERENCE, MOVEMENT_TYPE)}. Tidak ada yang diposting.")
 
 
+def close_detail(s):
+    """Tutup Detail Data di bawah tabel (posisi terakhir diingat SAP per user / client).
+    Kalau terbuka, tabel hanya tampil beberapa baris dan selnya bisa tidak terbaca."""
+    button = find_by_name(s, BTN_CLOSE_DETAIL, types=("GuiButton",))
+    if button is None:
+        return
+    button.press()
+    wait(s)
+    stop_on_popup(s, "tutup Detail Data")
+    if find_by_name(s, BTN_CLOSE_DETAIL, types=("GuiButton",)) is not None:
+        raise SapError(f"{TCODE}: Detail Data tidak bisa ditutup. Tutup manual, lalu jalankan lagi.")
+    log.info(f"{TCODE}: Detail Data ditutup")
+
+
 def set_header_text(s):
     if find_by_name(s, FLD_HEADER_TEXT) is None:  # header sedang tertutup -> buka
         get_field(s, BTN_HEADER_TOGGLE, types=("GuiButton",)).press()
@@ -204,7 +221,11 @@ def set_header_text(s):
 def fix_row_movement(cell, row):
     """Default movement type beda per client -> baris yang bukan 561 diubah ke 561.
     Sel terkunci -> tidak error di sini; verify_items yang menghentikan sebelum Save."""
-    current = (cell(row, COL_MOVEMENT).Text or "").strip()
+    try:
+        current = (cell(row, COL_MOVEMENT).Text or "").strip()
+    except Exception as e:                        # baris masih kosong: ikut 561 dari header, dicek verify_items
+        log.warning(f"{TCODE}: movement type baris {row + 1} belum terbaca: {e}")
+        return
     if current == MOVEMENT_TYPE:
         return
     try:
@@ -310,6 +331,7 @@ def add_stock(s, items, decimal=".", dry_run=True, on_posted=None):
                 stop_on_popup(s, "buka MIGO")
                 set_transaction(s)
                 set_header_text(s)
+                close_detail(s)
                 table = get_field(s, TBL_ITEMS, types=("GuiTableControl",))
                 capacity = min(MAX_ROWS, table.VisibleRowCount)
                 if capacity < 1:

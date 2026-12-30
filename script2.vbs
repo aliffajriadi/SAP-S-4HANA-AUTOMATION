@@ -13,9 +13,12 @@ If IsObject(WScript) Then
    WScript.ConnectObject application, "on"
 End If
 session.findById("wnd[0]").maximize
-session.findById("wnd[0]/tbar[0]/okcd").text = "/nzpp_upload_conf"
+session.findById("wnd[0]/tbar[0]/okcd").text = "/nco02"
 session.findById("wnd[0]").sendVKey 0
-session.findById("wnd[0]/usr/ctxtP_FILE").text = "C:\Users\alif.fajriadi\Documents\SAP\SAP GUI\PP006 Upload Confirmation.xlsx"
-session.findById("wnd[0]/usr/ctxtP_FILE").caretPosition = 75
 session.findById("wnd[0]").sendVKey 0
-session.findById("wnd[0]").sendVKey 8
+session.findById("wnd[0]/tbar[1]/btn[6]").press
+session.findById("wnd[0]/usr/tblSAPLCOMKTCTRL_0120/chkRESBD-RGEKZ[15,0]").selected = false
+session.findById("wnd[0]/usr/tblSAPLCOMKTCTRL_0120/chkRESBD-RGEKZ[15,1]").selected = false
+session.findById("wnd[0]/usr/tblSAPLCOMKTCTRL_0120/chkRESBD-RGEKZ[15,2]").selected = false
+session.findById("wnd[0]/usr/tblSAPLCOMKTCTRL_0120/chkRESBD-RGEKZ[15,2]").setFocus
+session.findById("wnd[0]").sendVKey 11

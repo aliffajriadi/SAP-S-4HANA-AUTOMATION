@@ -4,6 +4,7 @@ blocks/gigr/run_gigr.py - Isi fase GI/GR. Dipanggil dari main.py (step_gigr).
 Urutan (PRO yang tidak memenuhi syarat dilewati dan dicatat di logs\\gigr_skipped.json):
   1. order_info  : PRO sudah Delivered / status sudah lewat MFG -> lewati.
   2. check_stock : cek stok komponen (CO03 + MB52). Sudah pernah GI -> lewati.
+  2b. backflush : centang Backflush dilepas di CO02 (kalau tidak, Confirm mengeluarkan komponen lagi).
   3. add_stock   : yang kurang ditambah lewat MIGO 561, lalu stok dicek SEKALI lagi.
   4. prepare_pro : CO02 (release, PREP, ISSU, MFG). PRO yang sudah MFG tidak diulang.
   5. per PRO     : syarat REL + MFG + Delivered 0 -> isi PP03 -> upload test -> upload sungguhan
@@ -16,6 +17,7 @@ import random
 from datetime import date, datetime
 
 from app_paths import logs_dir, upload_path
+from blocks.gigr.backflush import clear_backflush
 from blocks.gigr.check_stock import check_stock, print_summary
 from blocks.gigr.co02 import prepare_pro
 from blocks.gigr.migo import add_stock
@@ -94,9 +96,6 @@ def check_all(s, ctx, numbers):
             continue
         used = trial
         print_summary(stock)
-        for c in stock["components"]:
-            if c["backflush"]:
-                log.warning(f"PRO {number}: {c['material']} Backflush. Confirm bisa mengeluarkannya sekali lagi.")
         results.append(stock)
     return results
 
@@ -168,6 +167,9 @@ def summary_text(ctx):
         lines += [f"PRO {x['pro_number']}: siap diproses" for x in result["stock"]]
     if result["skipped"]:
         lines += ["", "Dilewati:"] + [f"  PRO {x['pro_number']}: {x['reason']}" for x in result["skipped"]]
+    if result["backflush"]:
+        lines += ["", "Backflush yang akan dilepas:" if dry_run else "Backflush dilepas:"]
+        lines += [f"  PRO {b['pro_number']}: {', '.join(t['material'] for t in b['ticked'])}" for b in result["backflush"]]
     if result["migo"]:
         lines += ["", "Stok yang akan ditambah (MIGO 561):" if dry_run else "Stok ditambah (MIGO 561):"]
         for doc in result["migo"]:
@@ -183,7 +185,7 @@ def run_gigr(s, ctx, save=lambda: None):
     """Jalankan fase GI/GR untuk semua ctx["pro_numbers"]. Hasil di ctx["gigr"].
     save = fungsi simpan context. Return teks ringkasan untuk dialog."""
     dry_run = ctx["dry_run"]
-    result = ctx["gigr"] = {"stock": [], "migo": [], "co02": [], "done": [], "skipped": []}
+    result = ctx["gigr"] = {"stock": [], "backflush": [], "migo": [], "co02": [], "done": [], "skipped": []}
     open_template()                               # template bermasalah -> ketahuan sebelum SAP diubah
     upload_path(TEMPLATE_NAME)                    # file upload masih terbuka di Excel -> sama
 
@@ -210,6 +212,16 @@ def run_gigr(s, ctx, save=lambda: None):
     if unclear:
         raise SapError("Ada komponen yang perlu dicek manual. Tidak ada yang diubah.\n\n"
                        + "\n".join(limit_lines(unclear)))
+
+    # 2b. lepas Backflush: sebelum MIGO dan release, jadi kalau gagal belum ada yang diposting
+    for number in numbers:
+        try:
+            cleared = clear_backflush(s, number, dry_run=dry_run)
+        except SapError as e:
+            raise SapError(f"Cek Backflush gagal di PRO {number}: {e}\n\nMIGO dan GI/GR belum dijalankan.")
+        if cleared["ticked"]:
+            result["backflush"].append(cleared)
+            save()
 
     # 3. tambah stok yang kurang, cek sekali lagi
     shortages = shortage_lines(result["stock"])

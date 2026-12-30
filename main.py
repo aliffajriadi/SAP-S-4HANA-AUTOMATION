@@ -12,7 +12,7 @@ Pakai (dari folder AUTOMATION CREATE PRO):
   python main.py --max-items 18                  # dialog awal: pilih fase (PRO / GI/GR / Confirm ...)
   python main.py --run pro                       # hanya PRO (tanpa dialog pilih fase)
   python main.py --run pro,gigr                  # 1 alur: PRO baru langsung diproses GI/GR
-  python main.py --run pro,gigr,confirm          # 1 alur sampai konfirmasi
+  python main.py --run pro,gigr,confirm          # 1 alur sampai konfirmasi + TECO
   python main.py --run confirm --pro-numbers 1100290147   # PRO yang sudah GR
   python main.py --run gigr --pro-numbers 1100290147,1100290148
                                                  # GI/GR untuk PRO yang sudah ada
@@ -43,7 +43,7 @@ Build exe (jalankan dari folder project, templates\\PP04.xlsx harus ada):
       --hidden-import blocks.gigr.migo --hidden-import blocks.gigr.order_info ^
       --hidden-import blocks.gigr.pp03 --hidden-import blocks.gigr.upload_gi_gr ^
       --hidden-import blocks.confirmation.pp06 --hidden-import blocks.confirmation.upload_conf ^
-      --hidden-import blocks.confirmation.run_confirm ^
+      --hidden-import blocks.confirmation.run_confirm --hidden-import blocks.confirmation.teco ^
       --hidden-import win32clipboard main.py
   (blok fase baru, mis. blocks.gigr.xxx, ditambah sebagai --hidden-import juga)
 """
@@ -311,7 +311,7 @@ def step_gigr(s, ctx):
 
 
 def step_confirm(s, ctx):
-    """Fase Confirm - isi PP06, ZPP_UPLOAD_CONF. Isinya di blocks/confirmation/run_confirm.py."""
+    """Fase Confirm - isi PP06, ZPP_UPLOAD_CONF, TECO. Isinya di blocks/confirmation/run_confirm.py."""
     text = run_confirm(s, ctx, save=lambda: save_context(ctx))
     finish_group(ctx, "confirm", "Fase Confirm selesai", text)
 
@@ -467,6 +467,8 @@ def resume_note(ctx, group):
     groups = ctx["run"]
     if group not in groups[1:]:
         return ""
+    if any("error" in (d.get("teco") or {}) for d in (ctx.get("confirm") or {}).get("done", [])):
+        return ""                                  # sudah dikonfirmasi: petunjuk TECO ada di pesan error
     i = groups.index(group)
     return (f"\n\nSudah selesai: {', '.join(GROUP_TITLE[g] for g in groups[:i])} "
             f"(PRO {', '.join(ctx.get('pro_numbers') or [])}). Setelah masalahnya beres, jalankan lagi "
