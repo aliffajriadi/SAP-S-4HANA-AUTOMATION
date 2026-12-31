@@ -16,8 +16,7 @@ import argparse
 import json
 
 from sap_core import (SapError, check_success, close_popup, find, get_session, has_popup,
-                      log, press, read_table, run_tcode, select_table_row,
-                      set_text, status_bar, to_list, vkey)
+                      log, press, read_table, run_tcode, set_text, status_bar, to_list, vkey, wait)
 
 # --- ID dari rekaman VBS ----------------------------------------------------
 TCODE = "CS02"
@@ -40,6 +39,7 @@ FLD_ENTRY_TOTAL = "wnd[0]/usr/txtRC29P-ENTRY"   # "Entry 1 / 4" -> angka 4 = jum
 
 # --- Aturan bisnis ----------------------------------------------------------
 MAX_ITEMS = 18
+DELETE_ROUNDS = 2              # sisa yang belum terhapus dicentang sekali lagi (sebelum Save)
 
 
 class BomPopupError(SapError):
@@ -110,6 +110,13 @@ def open_bom(s, material, plant, usage, alt_bom=None):
 
 def read_items(s):
     """Baca semua item BOM (scroll otomatis)."""
+    top = scroll_to(s, 0).verticalScrollbar.position
+    if top != 0:                                 # setelah Delete tabel bisa tertahan -> geser dulu, baru ke atas
+        scroll_to(s, 1)
+        top = scroll_to(s, 0).verticalScrollbar.position
+    if top != 0:                                 # kalau dibiarkan, hanya halaman terakhir yang terbaca
+        raise SapError(f"Tabel CS02 tidak bisa kembali ke baris 1 (posisi {top + 1}). "
+                       f"Popup: {popup_text(s) or '-'}, pesan: {status_bar(s)}")
     # Baris kosong di bawah punya nomor item usulan tapi component & ICt kosong.
     # Item asli = component terisi ATAU item category terisi (mis. item teks 'T').
     rows = read_table(s, TBL_ITEMS, {"item": COL_ITEM, "component": COL_COMPONENT,
@@ -122,23 +129,73 @@ def read_items(s):
     return rows
 
 
-def delete_items(s, rows_to_delete):
-    """Centang SEMUA baris yang mau dihapus sekaligus -> Delete 1x -> Yes.
-    (seperti rekaman: pilih baris 9,10,11 lalu Delete)"""
-    table = find(s, TBL_ITEMS)
-    first_row = min(r["_row"] for r in rows_to_delete)
-    table.verticalScrollbar.position = first_row        # scroll ke baris pertama yg dihapus
-    for r in rows_to_delete:
-        table = find(s, TBL_ITEMS)                      # ambil ulang (aman setelah scroll)
-        top = table.verticalScrollbar.position
-        if not (top <= r["_row"] < top + table.VisibleRowCount):
-            select_table_row(s, TBL_ITEMS, r["_row"])   # di luar layar -> scroll dulu
-        else:
-            table.getAbsoluteRow(r["_row"]).selected = True
+def scroll_to(s, row):
+    """Scroll tabel item, return tabel terbaru. Posisi asli bisa mentok sebelum `row`."""
+    find(s, TBL_ITEMS).verticalScrollbar.position = row
+    wait(s)
+    return find(s, TBL_ITEMS)                           # wajib ambil ulang setelah scroll
+
+
+def read_entry_total(s):
+    """Angka N di "Entry x / N". None kalau tidak ada."""
+    entry = find(s, FLD_ENTRY_TOTAL, required=False)
+    text = entry.Text.strip() if entry is not None else ""
+    return int(text) if text.isdigit() else None
+
+
+def press_delete(s):
+    """Tombol Delete + konfirmasi Yes. Popup lain tidak diklik. Return pesan SAP (untuk error)."""
     press(s, BTN_DELETE)                                # Delete item (Shift+F2)
+    msg_type, msg_text = status_bar(s)
+    if msg_type == "W" and not has_popup(s):            # aman: belum ada Save, hasil tetap dicek
+        log.warning(f"Hapus item, warning: {msg_text} -> Enter")
+        vkey(s, 0)
     if find(s, BTN_CONFIRM_YES, required=False) is not None:
         press(s, BTN_CONFIRM_YES)                       # "Yes" hapus
+    if has_popup(s):
+        raise SapError(f"Popup setelah Delete: {popup_text(s)}")
     check_success(s, "hapus item")
+    return f"[{msg_type}] {msg_text}"
+
+
+def tick_rows(s, rows):
+    """Centang semua baris, halaman per halaman. Tabel diambil sekali per halaman."""
+    left = sorted(r["_row"] for r in rows)
+    top = 0
+    while left:
+        table = scroll_to(s, left[0])
+        top, visible = table.verticalScrollbar.position, table.VisibleRowCount
+        page = [row for row in left if top <= row < top + visible]
+        if not page:
+            raise SapError(f"Tabel CS02 tidak bisa di-scroll ke baris {left[0] + 1} (posisi {top + 1})")
+        for row in page:
+            table.getAbsoluteRow(row).selected = True
+        left = [row for row in left if row not in page]
+    if top:                                             # geser sekali (seperti rekaman) supaya centang
+        scroll_to(s, top - 1)                           # halaman terakhir ikut terkirim ke SAP
+
+
+def delete_items(s, to_delete, keep):
+    """Centang semua -> Delete 1x -> Yes. Ada yang tertinggal -> sisanya diulang sekali.
+    Belum ada Save di sini. Return jumlah item yang tersisa (= PERSIS item yang disimpan)."""
+    for attempt in range(1, DELETE_ROUNDS + 1):
+        tick_rows(s, to_delete)
+        message = press_delete(s)
+        entry_total = read_entry_total(s)
+        after = read_items(s)
+        log.info(f"CS02: {len(to_delete)} item dicentang, setelah Delete sisa {len(after)} "
+                 f"(Entry di layar: {entry_total}, belum Save)")
+        after_set = {(r["item"], r["component"]) for r in after}
+        lost = sorted(i for i, _ in keep - after_set)
+        if lost:
+            raise SapError(f"Item yang harus disimpan ikut hilang / tidak terbaca: {lost}. Pesan SAP: {message}")
+        to_delete = [r for r in after if (r["item"], r["component"]) not in keep]
+        if not to_delete:
+            if entry_total is not None and entry_total != len(after):
+                raise SapError(f"Baca tabel {len(after)} item, layar CS02 bilang {entry_total}.")
+            return len(after)
+    raise SapError(f"Masih ada {len(to_delete)} item yang tidak terhapus setelah {DELETE_ROUNDS}x Delete: "
+                   f"{[r['item'] for r in to_delete]}. Pesan SAP: {message}")
 
 
 def discard_changes(s):
@@ -208,14 +265,7 @@ def trim_bom_items(s, material, plant, usage="1", alt_bom=None,
 
     keep = {(r["item"], r["component"]) for r in rows[:max_items]}
     try:
-        delete_items(s, to_delete)                      # hapus sekaligus
-        after = read_items(s)
-        after_set = {(r["item"], r["component"]) for r in after}
-        # verifikasi: sisa = PERSIS item yang mau disimpan
-        if after_set != keep:
-            wrong = sorted(i for i, _ in after_set ^ keep)
-            raise SapError(f"Hasil hapus tidak sesuai (item bermasalah: {wrong}).")
-        remaining = len(after)
+        remaining = delete_items(s, to_delete, keep)
         log.info(f"Hapus {len(to_delete)} item: {[r['item'] for r in to_delete]} -> sisa {remaining}")
     except Exception:
         discard_changes(s)                       # error -> buang perubahan, TIDAK save

@@ -5,7 +5,7 @@ a = Analysis(
     ['main.py'],
     pathex=['.'],
     binaries=[],
-    datas=[('templates/PP004.xlsx', '.')],
+    datas=[('templates/PP004.xlsx', '.'), ('templates/PP003.xlsx', '.'), ('templates/PP006.xlsx', '.')],
     hiddenimports=['openpyxl', 'win32com.client', 'pythoncom', 'pywintypes', 'dialogs', 'app_paths', 'sap_core', 'blocks.bom', 'blocks.cs02', 'blocks.mm03', 'blocks.planned_order', 'blocks.pp04', 'blocks.upload_pro'],
     hookspath=[],
     hooksconfig={},
